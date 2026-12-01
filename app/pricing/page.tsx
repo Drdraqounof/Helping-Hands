@@ -34,11 +34,12 @@ export default function PricingPage() {
             you at our training center in Trenton.
           </p>
         </div>
+        {/* Stock photo: CC0 public domain via Openverse/rawpixel (no credit required) */}
         <Image
-          src="/images/hero-instructor.png"
-          alt="Instructor demonstrating chest compressions on a CPR manikin for two students"
-          width={1080}
-          height={802}
+          src="/images/stock-cpr-class.webp"
+          alt="Adults practicing chest compressions on CPR manikins during a group class"
+          width={1024}
+          height={681}
           loading="eager"
           fetchPriority="high"
           sizes="(min-width: 1024px) 50vw, 100vw"
@@ -116,13 +117,14 @@ export default function PricingPage() {
 
       {/* Group / on-site */}
       <section className="mx-auto grid w-full max-w-[1800px] items-center gap-12 px-4 pb-24 sm:px-8 lg:grid-cols-2 lg:px-12">
+        {/* Stock photo: CC0 public domain via Openverse/rawpixel (no credit required) */}
         <Image
-          src="/images/about-family.png"
-          alt="Family members wearing gloves practicing CPR on manikins in a living room"
-          width={1080}
-          height={1108}
+          src="/images/stock-cpr-students.webp"
+          alt="Group of students kneeling on mats practicing CPR on manikins"
+          width={1024}
+          height={681}
           sizes="(min-width: 1024px) 50vw, 100vw"
-          className="h-auto w-full rounded-md lg:order-none"
+          className="h-auto w-full rounded-md"
         />
         <div>
           <h2 className="font-serif text-4xl font-bold leading-[1.1] sm:text-6xl">
