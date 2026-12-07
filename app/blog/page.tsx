@@ -43,7 +43,7 @@ export default async function BlogPage() {
   return (
     <section className="mx-auto w-full max-w-[1800px] px-4 pb-24 pt-12 sm:px-8 lg:px-12 lg:pt-32">
       <p className="text-lg tracking-wide">BLOG</p>
-      <h1 className="mt-6 font-serif text-5xl font-bold leading-[1.1] sm:text-7xl lg:text-8xl">
+      <h1 className="mt-6 font-serif text-5xl font-bold leading-[1.1] sm:text-6xl lg:text-7xl 2xl:text-8xl">
         News &amp; safety tips
       </h1>
 

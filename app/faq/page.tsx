@@ -17,7 +17,7 @@ export default async function FaqPage() {
     <>
       <section className="mx-auto w-full max-w-[1800px] px-4 pb-12 pt-12 sm:px-8 lg:px-12 lg:pt-32">
         <p className="text-lg tracking-wide">FREQUENTLY ASKED QUESTIONS</p>
-        <h1 className="mt-6 max-w-5xl font-serif text-5xl font-bold leading-[1.1] sm:text-7xl lg:text-8xl">
+        <h1 className="mt-6 max-w-5xl font-serif text-5xl font-bold leading-[1.1] sm:text-6xl lg:text-7xl 2xl:text-8xl">
           Questions? We&apos;ve got answers.
         </h1>
       </section>
@@ -26,7 +26,7 @@ export default async function FaqPage() {
         <div className="divide-y divide-black/10 border-y border-black/10">
           {faqs.map((item) => (
             <details key={item.id} className="group py-6">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-2xl font-semibold sm:text-3xl [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-xl font-semibold sm:text-2xl xl:text-3xl [&::-webkit-details-marker]:hidden">
                 {item.q}
                 <svg
                   viewBox="0 0 24 24"
