@@ -2,10 +2,11 @@ import "server-only";
 import { appendFile, mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { DATA_DIR } from "./content";
+import { db, hasDatabase } from "./db";
 
-// Page views, one JSON object per line in .data/visits.jsonl.
-// No IPs, names, or cookies: just the page, the referring site, and a random
-// per-tab session id from the browser. Same file-storage caveat as lib/content.ts.
+// Page views: in Postgres (visits table) when DATABASE_URL is set, otherwise one
+// JSON object per line in .data/visits.jsonl. No IPs, names, or cookies: just the
+// page, the referring site, and a random per-tab session id from the browser.
 
 const FILE = path.join(DATA_DIR, "visits.jsonl");
 const TIME_ZONE = "America/New_York"; // days are counted in the business's local time
@@ -18,11 +19,30 @@ export type Visit = {
 };
 
 export async function recordVisit(visit: Visit) {
+  if (hasDatabase()) {
+    const sql = await db();
+    await sql`
+      INSERT INTO visits (t, path, session, referrer)
+      VALUES (${new Date(visit.t).toISOString()}, ${visit.p}, ${visit.s}, ${visit.r ?? null})`;
+    return;
+  }
   await mkdir(DATA_DIR, { recursive: true });
   await appendFile(FILE, JSON.stringify(visit) + "\n", "utf8");
 }
 
 async function readVisits(since: number): Promise<Visit[]> {
+  if (hasDatabase()) {
+    const sql = await db();
+    const rows = await sql`
+      SELECT t, path, session, referrer FROM visits
+      WHERE t >= ${new Date(since).toISOString()}`;
+    return rows.map((row) => ({
+      t: new Date(row.t as string).getTime(),
+      p: row.path as string,
+      s: row.session as string,
+      ...(row.referrer ? { r: row.referrer as string } : {}),
+    }));
+  }
   let text: string;
   try {
     text = await readFile(FILE, "utf8");

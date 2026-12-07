@@ -1,6 +1,6 @@
 # Admin Dashboard: Plan & Status
 
-Last updated 2026-12-06 · Branch: `feature/email-login` (not committed yet)
+Last updated 2026-12-07 · Branch: `feature/email-login`
 
 **Goal:** the owner logs in at `/admin`, sees how many people visit the site, and edits site content (prices, courses, FAQ, blog) without touching code or redeploying.
 
@@ -19,8 +19,7 @@ Legend: ✅ done · 🟡 partly done · ⬜ not started
 | FAQ editor | ✅ | `/admin/faq`: add, edit, delete, reorder |
 | Blog editor | ✅ | `/admin/blog`: write, edit, delete posts |
 | Public pages show edited content right away | ✅ | Pricing, Courses, Contact form, FAQ, Blog |
-| Content storage | 🟡 | JSON files in `.data/`. Works locally or on one server, **not on Vercel** (§4) |
-| Database (Postgres) for production | ⬜ | **Needed before deploying to Vercel** |
+| Database (Neon Postgres) | ✅ | Used whenever `DATABASE_URL` is set; local files otherwise (§4) |
 | Photo uploads / media library | ⬜ | |
 | Site settings (phone, email, Facebook URL) | ⬜ | |
 | Home & About page text editing | ⬜ | |
@@ -55,7 +54,7 @@ Legend: ✅ done · 🟡 partly done · ⬜ not started
 - Days are counted in Eastern time (America/New_York).
 
 ### How edits reach the live site
-- Saved content goes to `.data/courses.json`, `.data/faqs.json`, `.data/posts.json`. Until something is saved, the defaults in `app/data/*.ts` are used.
+- Saved content goes to the `site_content` table in Postgres (or `.data/*.json` when there's no `DATABASE_URL`). Until something is saved, the defaults in `app/data/*.ts` are used.
 - Public pages stay fast and pre-built. Saving in admin clears the cache for that content (`updateTag`), so the next page load shows the change with no redeploy.
 - Blog post pages are built on their first visit and cached after that. This avoids a Next.js quirk where pre-built posts showed old text right after an edit.
 
@@ -72,9 +71,9 @@ All of these pass:
 
 ## 3. Not done yet ⬜ (next steps, in order)
 
-1. [ ] **Move storage to a database** (Neon or Supabase Postgres). Required for Vercel (see §4). Only `lib/content.ts` and `lib/visits.ts` need to change.
-2. [ ] Try it locally with the real login. Set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_SECRET` in `.env` (see PLAN.md §1), run `npm run dev`, and visit `/login`.
-3. [ ] Commit this work and include it in the pull request to `main`.
+1. [ ] **In Vercel**, make sure these are set under Settings → Environment Variables, then redeploy: `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_SECRET`.
+2. [ ] Merge the database pull request into `main`.
+3. [ ] Use your real email and a new, strong admin password for the live site.
 4. [ ] Settings editor: business name, phone, email, Facebook URL, service area.
 5. [ ] Photo uploads and a media library (JPEG/PNG/WebP, 5 MB max, alt text required).
 6. [ ] Edit Home and About page text.
@@ -88,24 +87,21 @@ All of these pass:
 
 ---
 
-## 4. Important limitation: where data is stored
+## 4. Where data is stored
 
-Content and visits are saved as files in `.data/` on the server. This works for:
-- local development (`npm run dev`)
-- one server you run yourself (`npm run build && npm start`)
-
-It **does not work on Vercel**: the file system there is read-only and reset on every deploy, so saves would fail and visit counts would be lost. Move to Postgres (step 1 above) before deploying.
-
-Also:
-- `.data/` is in `.gitignore`. Back it up if you rely on it. Delete it to reset everything to the defaults in `app/data/`.
-- Make edits in `/admin`, not by editing `.data/*.json` by hand. Hand edits aren't picked up until the server restarts, because only admin saves clear the cache.
-
----
+- **With `DATABASE_URL` set** (Vercel, and locally when it's in `.env`): Neon Postgres.
+  - `site_content` holds courses, FAQ and posts, one JSON row each.
+  - `visits` holds one row per page view.
+  - Both tables are created automatically on first use (`lib/db.ts`).
+- **Without `DATABASE_URL`:** JSON files in `.data/` (gitignored). That's fine for local development, but it doesn't work on Vercel, where saves would fail.
+- Your local `.env` points at the same database as the live site (if Vercel uses the same `DATABASE_URL`), so edits made locally show up live too.
+- Make edits in `/admin`, not directly in the database: only admin saves clear the page cache.
 
 ## 5. Files
 
 | File | Purpose |
 |---|---|
+| `lib/db.ts` | Neon Postgres connection; creates the tables on first use |
 | `lib/content.ts` | Read/save courses, FAQ, posts (cached; cache cleared on save) |
 | `lib/visits.ts` | Record visits; calculate dashboard stats |
 | `lib/session.ts` | `requireAdmin()`, which now always runs at request time |
