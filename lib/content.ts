@@ -2,20 +2,28 @@ import "server-only";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { cacheLife, cacheTag } from "next/cache";
+import { db, hasDatabase } from "./db";
 import { courses as seedCourses, type Course } from "@/app/data/courses";
 import { faqs as seedFaqs, type Faq } from "@/app/data/faqs";
 import { posts as seedPosts, type Post } from "@/app/data/posts";
 
-// Editable site content, stored as JSON files in .data/ (first read falls back
-// to the defaults in app/data/). Stopgap until there's a database: this does NOT
-// work on Vercel, where the file system is read-only. See ADMIN-DASHBOARD.md §4.
-// Swap readJson/writeJson for database queries; nothing else needs to change.
+// Editable site content. Stored in Postgres when DATABASE_URL is set (required on
+// Vercel), otherwise in JSON files in .data/ for local development. Until the
+// owner saves something, the defaults in app/data/ are used.
 
 export const DATA_DIR = path.join(process.cwd(), ".data");
 
 export const TAGS = { courses: "courses", faqs: "faqs", posts: "posts" } as const;
 
+// `file` is e.g. "courses.json"; in the database the key is "courses".
+const keyOf = (file: string) => file.replace(/\.json$/, "");
+
 async function readJson<T>(file: string, fallback: T): Promise<T> {
+  if (hasDatabase()) {
+    const sql = await db();
+    const rows = await sql`SELECT value FROM site_content WHERE key = ${keyOf(file)}`;
+    return rows.length ? (rows[0].value as T) : fallback;
+  }
   try {
     return JSON.parse(await readFile(path.join(DATA_DIR, file), "utf8")) as T;
   } catch (err) {
@@ -25,6 +33,14 @@ async function readJson<T>(file: string, fallback: T): Promise<T> {
 }
 
 async function writeJson(file: string, value: unknown) {
+  if (hasDatabase()) {
+    const sql = await db();
+    await sql`
+      INSERT INTO site_content (key, value, updated_at)
+      VALUES (${keyOf(file)}, ${JSON.stringify(value)}::jsonb, now())
+      ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`;
+    return;
+  }
   await mkdir(DATA_DIR, { recursive: true });
   const target = path.join(DATA_DIR, file);
   const tmp = `${target}.${process.pid}.tmp`;
