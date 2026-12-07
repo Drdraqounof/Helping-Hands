@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { posts, formatDate } from "../data/posts";
+import { formatDate } from "../data/posts";
+import { getPosts } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Blog | Helping Hands Solutions",
@@ -36,7 +37,9 @@ const gallery = [
   },
 ];
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const posts = await getPosts();
+
   return (
     <section className="mx-auto w-full max-w-[1800px] px-4 pb-24 pt-12 sm:px-8 lg:px-12 lg:pt-32">
       <p className="text-lg tracking-wide">BLOG</p>

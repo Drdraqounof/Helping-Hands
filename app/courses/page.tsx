@@ -3,14 +3,16 @@ import Link from "next/link";
 import Button from "../components/Button";
 import CourseIcon from "../components/CourseIcon";
 import CtaPanel from "../components/CtaPanel";
-import { courses } from "../data/courses";
+import { getCourses } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Courses | Helping Hands Solutions",
   description: "CPR, AED, First Aid, and BLS courses for individuals, groups, and healthcare providers.",
 };
 
-export default function CoursesPage() {
+export default async function CoursesPage() {
+  const courses = await getCourses();
+
   return (
     <>
       <section className="mx-auto w-full max-w-[1800px] px-4 pb-16 pt-12 sm:px-8 lg:px-12 lg:pt-32">

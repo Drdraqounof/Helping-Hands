@@ -1,0 +1,98 @@
+import { Suspense } from "react";
+import AdminLoading from "../AdminLoading";
+import Link from "next/link";
+import { requireAdmin } from "@/lib/session";
+import { readCourses } from "@/lib/content";
+import AdminForm, { inputClass } from "../AdminForm";
+import { saveCourse } from "../actions";
+
+const icons = [
+  { value: "heart", label: "Heart" },
+  { value: "cross", label: "First aid cross" },
+  { value: "aed", label: "AED" },
+  { value: "pulse", label: "Pulse line" },
+];
+
+// Each admin page has its own <Suspense> below the shared /admin layout, so
+// client navigations between admin pages show a fallback instead of blocking.
+export default function AdminCoursesPage() {
+  return (
+    <Suspense fallback={<AdminLoading />}>
+      <AdminCoursesPageContent />
+    </Suspense>
+  );
+}
+
+async function AdminCoursesPageContent() {
+  await requireAdmin();
+  const courses = await readCourses();
+
+  return (
+    <>
+      <h1 className="font-serif text-5xl font-bold">Courses &amp; pricing</h1>
+      <p className="mt-4 max-w-3xl text-lg text-black/70">
+        Changes show on the{" "}
+        <Link href="/pricing" className="underline hover:text-brand-red">Pricing</Link> and{" "}
+        <Link href="/courses" className="underline hover:text-brand-red">Courses</Link> pages and in the
+        contact form as soon as you save. Leave the price blank to show &ldquo;Contact for pricing&rdquo;.
+      </p>
+
+      <div className="mt-10 grid gap-8 2xl:grid-cols-2">
+        {courses.map((c) => (
+          <section key={c.id} className="rounded-lg bg-white p-8 shadow-sm ring-1 ring-black/5">
+            <h2 className="font-serif text-3xl font-bold">{c.name}</h2>
+            <AdminForm action={saveCourse.bind(null, c.id)} className="mt-6">
+              <div className="grid gap-5 sm:grid-cols-[2fr_1fr]">
+                <label className="text-lg font-semibold">
+                  Name
+                  <input name="name" required maxLength={80} defaultValue={c.name} className={inputClass} />
+                </label>
+                <label className="text-lg font-semibold">
+                  Icon
+                  <select name="icon" defaultValue={c.icon} className={inputClass}>
+                    {icons.map((i) => (
+                      <option key={i.value} value={i.value}>{i.label}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <label className="text-lg font-semibold">
+                Description
+                <textarea name="description" required maxLength={600} rows={3} defaultValue={c.description} className={inputClass} />
+              </label>
+              <div className="grid gap-5 sm:grid-cols-3">
+                <label className="text-lg font-semibold">
+                  Price ($)
+                  <input
+                    name="price"
+                    inputMode="decimal"
+                    placeholder="Contact for pricing"
+                    defaultValue={c.price ?? ""}
+                    className={inputClass}
+                  />
+                </label>
+                <label className="text-lg font-semibold">
+                  Price note
+                  <input name="priceNote" maxLength={40} placeholder="per person" defaultValue={c.priceNote ?? ""} className={inputClass} />
+                </label>
+                <label className="text-lg font-semibold">
+                  Class length
+                  <input name="duration" maxLength={40} placeholder="e.g. 3 hours" defaultValue={c.duration ?? ""} className={inputClass} />
+                </label>
+              </div>
+              <label className="text-lg font-semibold">
+                What&apos;s included <span className="font-normal text-black/60">(one per line)</span>
+                <textarea name="includes" rows={4} defaultValue={c.includes.join("\n")} className={inputClass} />
+              </label>
+              <label className="flex items-center gap-3 text-lg">
+                {/* key: refresh the box when saving another course un-features this one */}
+                <input key={String(!!c.featured)} type="checkbox" name="featured" defaultChecked={!!c.featured} className="h-5 w-5 accent-brand-red" />
+                Show the &ldquo;Most popular&rdquo; badge (only one course can have it)
+              </label>
+            </AdminForm>
+          </section>
+        ))}
+      </div>
+    </>
+  );
+}

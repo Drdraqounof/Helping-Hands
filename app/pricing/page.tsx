@@ -3,7 +3,7 @@ import Image from "next/image";
 import Button from "../components/Button";
 import CtaPanel from "../components/CtaPanel";
 import CourseIcon from "../components/CourseIcon";
-import { courses } from "../data/courses";
+import { getCourses } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Pricing | Helping Hands Solutions",
@@ -19,7 +19,9 @@ function formatPrice(price: number) {
   }).format(price);
 }
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  const courses = await getCourses();
+
   return (
     <>
       {/* Intro */}

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Fraunces, Open_Sans } from "next/font/google";
+import { Suspense } from "react";
 import SiteHeader from "./components/SiteHeader";
+import VisitTracker from "./components/VisitTracker";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -29,6 +31,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <SiteHeader />
         <main className="flex-1">{children}</main>
+        <Suspense fallback={null}>
+          <VisitTracker />
+        </Suspense>
       </body>
     </html>
   );

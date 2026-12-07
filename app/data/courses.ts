@@ -1,4 +1,5 @@
-// Edit this file to set course prices and details.
+// Default course content, used until the owner saves changes in /admin/courses
+// (saved content lives in .data/courses.json).
 // `price: null` shows "Contact for pricing" on the Pricing page.
 // `duration: null` hides the class length.
 

@@ -13,7 +13,7 @@ const navLinks = [
 
 export default function SiteHeader() {
   return (
-    <header className="mx-auto flex w-full max-w-[1800px] items-center gap-6 px-4 py-6 sm:px-8 lg:px-12">
+    <header className="site-header mx-auto flex w-full max-w-[1800px] items-center gap-6 px-4 py-6 sm:px-8 lg:px-12">
       <Link href="/" className="shrink-0" aria-label="Helping Hands Solutions home">
         <Logo className="h-16 w-auto sm:h-20" />
       </Link>
