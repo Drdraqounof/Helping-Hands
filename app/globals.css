@@ -25,3 +25,10 @@ body {
   color: var(--foreground);
   font-family: var(--font-open-sans), Arial, Helvetica, sans-serif;
 }
+
+/* Admin pages have their own top bar (app/admin/layout.tsx), so hide the public site header there.
+   After leaving the admin, Next.js keeps its page in the DOM hidden with an inline
+   `display: none` (React Activity), so only match while the admin area is showing. */
+body:has([data-admin-area]:not([style*="display"])) .site-header {
+  display: none;
+}

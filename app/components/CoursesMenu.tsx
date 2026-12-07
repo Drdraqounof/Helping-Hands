@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-const courses = [
+export const courseLinks = [
   { href: "/courses#cpr-aed", label: "CPR & AED" },
   { href: "/courses#first-aid", label: "First Aid" },
   { href: "/courses#bls", label: "BLS for Healthcare Providers" },
@@ -51,7 +51,7 @@ export default function CoursesMenu() {
       </button>
       {open && (
         <ul className="absolute left-0 top-full z-20 mt-3 min-w-64 rounded-lg bg-white py-2 text-lg shadow-lg ring-1 ring-black/5">
-          {courses.map((c) => (
+          {courseLinks.map((c) => (
             <li key={c.href}>
               <Link
                 href={c.href}

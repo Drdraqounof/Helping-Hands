@@ -3,7 +3,7 @@ import Image from "next/image";
 import Button from "../components/Button";
 import CtaPanel from "../components/CtaPanel";
 import CourseIcon from "../components/CourseIcon";
-import { courses } from "../data/courses";
+import { getCourses } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Pricing | Helping Hands Solutions",
@@ -19,17 +19,19 @@ function formatPrice(price: number) {
   }).format(price);
 }
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  const courses = await getCourses();
+
   return (
     <>
       {/* Intro */}
       <section className="mx-auto grid w-full max-w-[1800px] items-center gap-12 px-4 pb-20 pt-12 sm:px-8 lg:grid-cols-2 lg:px-12 lg:pt-32">
         <div>
           <p className="text-lg tracking-wide">CLASSES &amp; PRICING</p>
-          <h1 className="mt-6 font-serif text-5xl font-bold leading-[1.1] sm:text-7xl lg:text-8xl">
+          <h1 className="mt-6 font-serif text-5xl font-bold leading-[1.1] sm:text-6xl lg:text-7xl 2xl:text-8xl">
             Simple pricing. Real skills.
           </h1>
-          <p className="mt-10 text-2xl leading-snug sm:text-3xl">
+          <p className="mt-10 text-xl leading-snug sm:text-2xl xl:text-3xl">
             Pick the class that fits you or your group. We come to you or meet
             you at our training center in Trenton.
           </p>

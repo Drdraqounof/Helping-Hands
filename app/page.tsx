@@ -12,10 +12,10 @@ export default function Home() {
             <span aria-hidden className="text-[#e8436b]">❤</span>
             <span>Helping Hands, loving hearts, real skills.</span>
           </p>
-          <h1 className="mt-6 font-serif text-6xl font-bold leading-[1.05] sm:text-7xl lg:text-8xl">
+          <h1 className="mt-6 font-serif text-5xl font-bold leading-[1.05] sm:text-6xl lg:text-7xl 2xl:text-8xl">
             Helping Hands Solutions
           </h1>
-          <p className="mt-12 text-2xl leading-snug sm:text-4xl">
+          <p className="mt-12 text-xl leading-snug sm:text-2xl lg:text-3xl 2xl:text-4xl">
             We provide high-quality CPR, BLS, First Aid, and AED training for
             schools, churches, businesses, and community groups. We bring the
             training to you, empowering individuals and organizations with the
@@ -37,10 +37,10 @@ export default function Home() {
       {/* No pressure */}
       <section className="mx-auto w-full max-w-[1800px] px-4 py-24 sm:px-8 lg:px-12">
         <div className="max-w-5xl">
-          <h2 className="font-serif text-5xl font-bold leading-[1.1] sm:text-7xl lg:text-8xl">
+          <h2 className="font-serif text-5xl font-bold leading-[1.1] sm:text-6xl lg:text-7xl 2xl:text-8xl">
             Certification with no pressure, just practice
           </h2>
-          <p className="mt-12 text-xl leading-relaxed sm:text-3xl sm:leading-snug">
+          <p className="mt-12 text-xl leading-relaxed sm:text-2xl sm:leading-snug xl:text-3xl">
             We don&apos;t believe learning to save a life should feel like a
             test. Our classes are calm, hands-on, and built around real
             questions. You&apos;ll leave ready, not just certified.

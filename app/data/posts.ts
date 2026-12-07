@@ -1,5 +1,5 @@
-// Blog posts. Add a new object to publish a post (newest first).
-// Each paragraph in `body` is one string. This moves to the database/admin later (see PLAN.md).
+// Default blog posts, used until the owner saves changes in /admin/blog
+// (saved content lives in .data/posts.json). Each paragraph in `body` is one string.
 
 export type Post = {
   slug: string;
@@ -23,10 +23,6 @@ export const posts: Post[] = [
     ],
   },
 ];
-
-export function getPost(slug: string) {
-  return posts.find((p) => p.slug === slug);
-}
 
 export function formatDate(date: string) {
   return new Date(`${date}T12:00:00`).toLocaleDateString("en-US", {

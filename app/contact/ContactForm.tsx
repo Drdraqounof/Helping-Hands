@@ -2,14 +2,14 @@
 
 import { useActionState } from "react";
 import { sendContact, type ContactState } from "./actions";
-import { courses } from "../data/courses";
+import type { Course } from "../data/courses";
 
 const initialState: ContactState = { status: "idle" };
 
 const inputClass =
   "mt-2 w-full rounded-md border border-black/15 bg-white px-4 py-3 text-lg outline-none focus:border-brand-red focus:ring-2 focus:ring-brand-red/20";
 
-export default function ContactForm() {
+export default function ContactForm({ courses }: { courses: Pick<Course, "id" | "name">[] }) {
   const [state, formAction, pending] = useActionState(sendContact, initialState);
 
   if (state.status === "success") {
