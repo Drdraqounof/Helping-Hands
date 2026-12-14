@@ -17,7 +17,7 @@ export default function SiteHeader() {
   return (
     <header className="site-header relative mx-auto flex w-full max-w-[1800px] items-center gap-4 px-4 py-4 sm:px-8 sm:py-6 lg:gap-6 lg:px-12">
       <Link href="/" className="shrink-0" aria-label="Helping Hands Solutions home">
-        <Logo className="h-14 w-auto sm:h-16 xl:h-20" />
+        <Logo className="h-16 w-auto sm:h-20 xl:h-24" />
       </Link>
 
       <span aria-hidden className="hidden h-8 w-px bg-foreground lg:block" />
