@@ -5,8 +5,10 @@ import { requireAdmin } from "@/lib/session";
 import { readCourses } from "@/lib/content";
 import AdminForm, { inputClass } from "../AdminForm";
 import { saveCourse } from "../actions";
+import CourseIcon from "../../components/CourseIcon";
+import type { Course } from "../../data/courses";
 
-const icons = [
+const icons: { value: Course["icon"]; label: string }[] = [
   { value: "heart", label: "Heart" },
   { value: "cross", label: "First aid cross" },
   { value: "aed", label: "AED" },
@@ -42,20 +44,27 @@ async function AdminCoursesPageContent() {
           <section key={c.id} className="rounded-lg bg-white p-8 shadow-sm ring-1 ring-black/5">
             <h2 className="font-serif text-3xl font-bold">{c.name}</h2>
             <AdminForm action={saveCourse.bind(null, c.id)} className="mt-6">
-              <div className="grid gap-5 sm:grid-cols-[2fr_1fr]">
-                <label className="text-lg font-semibold">
-                  Name
-                  <input name="name" required maxLength={80} defaultValue={c.name} className={inputClass} />
-                </label>
-                <label className="text-lg font-semibold">
-                  Icon
-                  <select name="icon" defaultValue={c.icon} className={inputClass}>
-                    {icons.map((i) => (
-                      <option key={i.value} value={i.value}>{i.label}</option>
-                    ))}
-                  </select>
-                </label>
-              </div>
+              <label className="text-lg font-semibold">
+                Name
+                <input name="name" required maxLength={80} defaultValue={c.name} className={inputClass} />
+              </label>
+              <fieldset>
+                <legend className="text-lg font-semibold">Icon</legend>
+                <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {icons.map((i) => (
+                    <label
+                      key={i.value}
+                      className="flex cursor-pointer flex-col items-center gap-2 rounded-lg text-center border border-black/15 bg-white p-4 text-base transition-colors hover:border-brand-red/50 has-checked:border-brand-red has-checked:bg-brand-red/5 has-checked:ring-2 has-checked:ring-brand-red/30 has-focus-visible:ring-2 has-focus-visible:ring-brand-red/40"
+                    >
+                      <input type="radio" name="icon" value={i.value} defaultChecked={c.icon === i.value} required className="sr-only" />
+                      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-red/10 text-brand-red">
+                        <CourseIcon icon={i.value} />
+                      </span>
+                      {i.label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
               <label className="text-lg font-semibold">
                 Description
                 <textarea name="description" required maxLength={600} rows={3} defaultValue={c.description} className={inputClass} />
