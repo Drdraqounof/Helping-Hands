@@ -6,6 +6,7 @@ import { db, hasDatabase } from "./db";
 import { courses as seedCourses, type Course } from "@/app/data/courses";
 import { faqs as seedFaqs, type Faq } from "@/app/data/faqs";
 import { posts as seedPosts, type Post } from "@/app/data/posts";
+import { links as seedLinks, type SiteLink } from "@/app/data/links";
 
 // Editable site content. Stored in Postgres when DATABASE_URL is set (required on
 // Vercel), otherwise in JSON files in .data/ for local development. Until the
@@ -13,7 +14,7 @@ import { posts as seedPosts, type Post } from "@/app/data/posts";
 
 export const DATA_DIR = path.join(process.cwd(), ".data");
 
-export const TAGS = { courses: "courses", faqs: "faqs", posts: "posts" } as const;
+export const TAGS = { courses: "courses", faqs: "faqs", posts: "posts", links: "links" } as const;
 
 // `file` is e.g. "courses.json"; in the database the key is "courses".
 const keyOf = (file: string) => file.replace(/\.json$/, "");
@@ -64,6 +65,13 @@ export async function getFaqs(): Promise<Faq[]> {
   return readJson("faqs.json", seedFaqs);
 }
 
+export async function getLinks(): Promise<SiteLink[]> {
+  "use cache";
+  cacheTag(TAGS.links);
+  cacheLife("max");
+  return readJson("links.json", seedLinks);
+}
+
 export async function getPosts(): Promise<Post[]> {
   "use cache";
   cacheTag(TAGS.posts);
@@ -86,6 +94,7 @@ export async function getPost(slug: string): Promise<Post | null> {
 
 export const readCourses = () => readJson("courses.json", seedCourses);
 export const readFaqs = () => readJson("faqs.json", seedFaqs);
+export const readLinks = () => readJson("links.json", seedLinks);
 export const readPosts = async () =>
   [...(await readJson("posts.json", seedPosts))].sort((a, b) => b.date.localeCompare(a.date));
 
@@ -93,4 +102,5 @@ export const readPosts = async () =>
 
 export const saveCourses = (courses: Course[]) => writeJson("courses.json", courses);
 export const saveFaqs = (faqs: Faq[]) => writeJson("faqs.json", faqs);
+export const saveLinks = (links: SiteLink[]) => writeJson("links.json", links);
 export const savePosts = (posts: Post[]) => writeJson("posts.json", posts);

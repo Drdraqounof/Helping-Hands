@@ -8,6 +8,7 @@ const links = [
   { href: "/admin/courses", label: "Courses & pricing" },
   { href: "/admin/faq", label: "FAQ" },
   { href: "/admin/blog", label: "Blog" },
+  { href: "/admin/links", label: "Links" },
 ];
 
 export default function AdminNav() {

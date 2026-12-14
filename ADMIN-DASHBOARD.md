@@ -18,6 +18,7 @@ Legend: ✅ done · 🟡 partly done · ⬜ not started
 | Courses & pricing editor | ✅ | `/admin/courses` (edits the 4 existing courses) |
 | FAQ editor | ✅ | `/admin/faq`: add, edit, delete, reorder |
 | Blog editor | ✅ | `/admin/blog`: write, edit, delete posts |
+| Links editor | ✅ | `/admin/links`: social pages, email, phone in the header and phone menu |
 | Public pages show edited content right away | ✅ | Pricing, Courses, Contact form, FAQ, Blog |
 | Database (Neon Postgres) | ✅ | Used whenever `DATABASE_URL` is set; local files otherwise (§4) |
 | Photo uploads / media library | ⬜ | |
@@ -32,12 +33,16 @@ Legend: ✅ done · 🟡 partly done · ⬜ not started
 ### Admin area
 ```
 /admin                 Dashboard: visit stats + links to each editor
-/admin/courses         Name, icon, description, price, price note, class length,
+/admin/courses         Name, icon (picked from pictures), description, price, price note, class length,
                        "What's included", "Most popular" badge (only one course at a time)
 /admin/faq             Add, edit, delete (asks to confirm), move up/down
 /admin/blog            List of posts → New post / Edit / View
 /admin/blog/new        Title, web address (made from the title if blank), date, summary, text
 /admin/blog/[slug]     Edit or delete a post
+/admin/links           Add, edit, reorder, delete links (Facebook, Instagram, YouTube, TikTok,
+                       LinkedIn, X, email, phone, other website). First 3 show as header icons;
+                       all show in the phone menu. Addresses are checked: web links must be
+                       http(s), emails and phone numbers must look real.
 ```
 - The admin has its own top bar instead of the public site menu: logo + "Admin", Dashboard · Courses & pricing · FAQ · Blog, a **Main website** button (back to the home page), and Log out.
 - Every admin page **and** every save action checks the session on the server, not only the proxy.
@@ -81,7 +86,7 @@ All of these pass:
 1. [ ] **In Vercel**, make sure these are set under Settings → Environment Variables, then redeploy: `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_SECRET`.
 2. [ ] Merge the database pull request into `main`.
 3. [ ] Use your real email and a new, strong admin password for the live site.
-4. [ ] Settings editor: business name, phone, email, Facebook URL, service area.
+4. [ ] Settings editor: business name, service area. (Phone, email and Facebook are now in `/admin/links`.)
 5. [ ] Photo uploads and a media library (JPEG/PNG/WebP, 5 MB max, alt text required).
 6. [ ] Edit Home and About page text.
 7. [ ] Add or remove whole courses. Today the editor only edits the existing four, because the header's Courses menu links to them by ID.
@@ -126,6 +131,8 @@ All of these pass:
 | `app/admin/useReducedMotion.ts` | Turns chart animation off for people who set "reduce motion" on their device |
 | `app/admin/courses/page.tsx` | Courses & pricing editor |
 | `app/admin/faq/page.tsx` | FAQ editor |
+| `app/admin/links/page.tsx` | Links editor |
+| `app/data/links.ts`, `app/components/LinkIcon.tsx` | Default links, link types, and their icons |
 | `app/admin/blog/*` | Blog list, new post, edit post, shared `PostForm` |
 | `app/data/faqs.ts` | Default FAQ content (moved out of `app/faq/page.tsx`) |
 | `app/data/courses.ts`, `posts.ts` | Default content + types |
