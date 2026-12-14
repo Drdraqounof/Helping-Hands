@@ -90,14 +90,18 @@ export async function getVisitStats(now = Date.now()) {
   const sessions = (vs: Visit[]) => new Set(vs.map((v) => v.s)).size;
 
   // Last 14 days, oldest first, including days with zero views.
-  const perDay = new Map<string, number>();
+  const perDay = new Map<string, { views: number; sessions: Set<string> }>();
   for (const v of inLast(15)) {
     const k = dayKey.format(v.t);
-    perDay.set(k, (perDay.get(k) ?? 0) + 1);
+    const day = perDay.get(k) ?? { views: 0, sessions: new Set<string>() };
+    day.views++;
+    day.sessions.add(v.s);
+    perDay.set(k, day);
   }
   const daily = Array.from({ length: 14 }, (_, i) => {
     const k = dayKey.format(now - (13 - i) * DAY_MS);
-    return { day: k, views: perDay.get(k) ?? 0 };
+    const day = perDay.get(k);
+    return { day: k, views: day?.views ?? 0, visitors: day?.sessions.size ?? 0 };
   });
 
   return {

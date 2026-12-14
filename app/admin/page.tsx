@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import AdminLoading from "./AdminLoading";
+import VisitsChart from "./VisitsChart";
+import SharePie from "./SharePie";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/session";
 import { readCourses, readFaqs, readPosts } from "@/lib/content";
@@ -56,10 +58,14 @@ async function AdminDashboardContent() {
           <DailyChart daily={stats.daily} />
         </Panel>
         <Panel title="Top pages (30 days)">
-          <RankList rows={stats.topPages} empty="No visits yet." link />
+          {stats.topPages.length ? <SharePie rows={stats.topPages.map((r) => ({ ...r, label: pageName(r.label, posts) }))} unit="page view" /> : <p className="text-black/60">No visits yet.</p>}
         </Panel>
         <Panel title="Where visitors came from (30 days)">
-          <RankList rows={stats.topReferrers} empty="No referring sites yet. Visitors so far typed the address or used a bookmark." />
+          {stats.topReferrers.length ? (
+            <SharePie rows={stats.topReferrers} unit="visit" />
+          ) : (
+            <p className="text-black/60">No referring sites yet. Visitors so far typed the address or used a bookmark.</p>
+          )}
         </Panel>
       </div>
       <p className="mt-4 text-sm text-black/60">
@@ -105,64 +111,47 @@ function Panel({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
+const PAGE_NAMES: Record<string, string> = {
+  "/": "Home",
+  "/about": "About",
+  "/contact": "Contact",
+  "/pricing": "Pricing",
+  "/faq": "FAQ",
+  "/blog": "Blog",
+  "/courses": "Courses",
+};
+
+// Turn a visited web address into a page name the owner recognizes.
+function pageName(path: string, posts: { slug: string; title: string }[]) {
+  if (PAGE_NAMES[path]) return PAGE_NAMES[path];
+  const slug = path.match(/^\/blog\/([^/]+)$/)?.[1];
+  const post = slug && posts.find((p) => p.slug === slug);
+  return post ? `Blog: ${post.title}` : path;
+}
+
 function shortDay(day: string) {
   return new Date(`${day}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 function DailyChart({ daily }: { daily: VisitStats["daily"] }) {
-  const max = Math.max(1, ...daily.map((d) => d.views));
+  const data = daily.map((d, i) => ({
+    label: i === daily.length - 1 ? "Today" : shortDay(d.day),
+    fullLabel: i === daily.length - 1 ? `Today (${shortDay(d.day)})` : shortDay(d.day),
+    views: d.views,
+    visitors: d.visitors,
+  }));
   return (
     <figure>
-      <div className="flex h-48 items-end gap-1.5" aria-hidden>
-        {daily.map((d) => (
-          <div key={d.day} className="group relative flex h-full flex-1 flex-col justify-end" title={`${shortDay(d.day)}: ${d.views}`}>
-            <span className="mb-1 text-center text-xs tabular-nums text-black/60">{d.views || ""}</span>
-            <div
-              className="rounded-t bg-brand-red/80 group-hover:bg-brand-red"
-              style={{ height: `${(d.views / max) * 85}%`, minHeight: d.views ? 4 : 1 }}
-            />
-          </div>
-        ))}
-      </div>
-      <div className="mt-2 flex justify-between text-sm text-black/60" aria-hidden>
-        <span>{shortDay(daily[0].day)}</span>
-        <span>Today</span>
-      </div>
+      <VisitsChart data={data} />
       <figcaption className="sr-only">
         <ul>
           {daily.map((d) => (
             <li key={d.day}>
-              {shortDay(d.day)}: {d.views} page views
+              {shortDay(d.day)}: {d.views} page views, {d.visitors} visitors
             </li>
           ))}
         </ul>
       </figcaption>
     </figure>
-  );
-}
-
-function RankList({ rows, empty, link = false }: { rows: { label: string; count: number }[]; empty: string; link?: boolean }) {
-  if (rows.length === 0) return <p className="text-black/60">{empty}</p>;
-  const max = rows[0].count;
-  return (
-    <ol className="space-y-3">
-      {rows.map((r) => (
-        <li key={r.label}>
-          <div className="flex justify-between gap-4 text-base">
-            {link ? (
-              <Link href={r.label} className="truncate underline hover:text-brand-red">
-                {r.label}
-              </Link>
-            ) : (
-              <span className="truncate">{r.label}</span>
-            )}
-            <span className="tabular-nums text-black/70">{r.count}</span>
-          </div>
-          <div className="mt-1 h-1.5 rounded bg-panel">
-            <div className="h-full rounded bg-brand-red/70" style={{ width: `${(r.count / max) * 100}%` }} />
-          </div>
-        </li>
-      ))}
-    </ol>
   );
 }
