@@ -31,6 +31,13 @@ export async function db() {
         referrer text
       )`;
     await sql`CREATE INDEX IF NOT EXISTS visits_t_idx ON visits (t)`;
+    await sql`
+      CREATE TABLE IF NOT EXISTS rate_limits (
+        key          text NOT NULL,
+        window_start timestamptz NOT NULL,
+        count        integer NOT NULL,
+        PRIMARY KEY (key, window_start)
+      )`;
   })().catch((err) => {
     ready = null; // try again next time
     throw err;

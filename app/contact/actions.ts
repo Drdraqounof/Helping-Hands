@@ -1,5 +1,14 @@
 "use server";
 
+import { clientId, consume, type Limit } from "@/lib/rate-limit";
+
+// Messages allowed per visitor, and for the whole site per day (spam protection).
+const PER_VISITOR: Limit[] = [
+  { name: "contact", max: 3, windowSec: 10 * 60 },
+  { name: "contact-day", max: 10, windowSec: 24 * 60 * 60 },
+];
+const EVERYONE: Limit[] = [{ name: "contact-all", max: 100, windowSec: 24 * 60 * 60 }];
+
 export type ContactState = {
   status: "idle" | "success" | "error";
   message?: string;
@@ -37,6 +46,17 @@ export async function sendContact(
   if (!EMAIL_RE.test(data.email)) errors.email = "Please enter a valid email.";
   if (!data.message) errors.message = "Please tell us a little about what you need.";
   if (Object.keys(errors).length) return { status: "error", errors };
+
+  const [visitorOk, siteOk] = await Promise.all([
+    consume(await clientId(), PER_VISITOR),
+    consume("all", EVERYONE),
+  ]);
+  if (!visitorOk || !siteOk) {
+    return {
+      status: "error",
+      message: "You've sent several messages already. Please wait a little while, or reach us on Facebook.",
+    };
+  }
 
   const text = [
     `Name: ${data.name}`,

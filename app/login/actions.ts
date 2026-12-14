@@ -9,6 +9,13 @@ import {
   normalizeEmail,
   safeEqual,
 } from "@/lib/auth-token";
+import { clientId, consume, isBlocked, type Limit } from "@/lib/rate-limit";
+
+// Wrong passwords allowed before login is paused: per visitor, and for everyone
+// together (so guessing from many computers at once doesn't get around it).
+const PER_VISITOR: Limit[] = [{ name: "login-fail", max: 5, windowSec: 15 * 60 }];
+const EVERYONE: Limit[] = [{ name: "login-fail-all", max: 100, windowSec: 60 * 60 }];
+const TOO_MANY = "Too many wrong tries. Please wait 15 minutes and try again.";
 
 export type LoginState = { error?: string; email?: string };
 
@@ -24,12 +31,17 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   const email = normalizeEmail(String(formData.get("email") ?? ""));
   const password = String(formData.get("password") ?? "");
 
+  const visitor = await clientId();
+  if ((await isBlocked(visitor, PER_VISITOR)) || (await isBlocked("all", EVERYONE))) {
+    return { error: TOO_MANY, email };
+  }
+
   // Check both, always, so the response doesn't reveal which one was wrong.
   const emailOk = safeEqual(email, normalizeEmail(expectedEmail));
   const passwordOk = safeEqual(password, expectedPassword);
   if (!emailOk || !passwordOk) {
-    // Slow down guessing a little. Add real rate limiting before going live.
-    await new Promise((r) => setTimeout(r, 750));
+    await Promise.all([consume(visitor, PER_VISITOR), consume("all", EVERYONE)]);
+    await new Promise((r) => setTimeout(r, 750)); // slow down guessing a little more
     return { error: "Incorrect email or password.", email };
   }
 
