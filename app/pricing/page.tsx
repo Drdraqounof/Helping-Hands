@@ -25,13 +25,13 @@ export default async function PricingPage() {
   return (
     <>
       {/* Intro */}
-      <section className="mx-auto grid w-full max-w-[1800px] items-center gap-12 px-4 pb-20 pt-12 sm:px-8 lg:grid-cols-2 lg:px-12 lg:pt-32">
+      <section className="mx-auto grid w-full max-w-[1800px] items-center gap-12 px-4 pb-20 pt-12 sm:px-8 lg:grid-cols-2 lg:px-12 lg:pt-16">
         <div>
           <p className="text-lg tracking-wide">CLASSES &amp; PRICING</p>
-          <h1 className="mt-6 font-serif text-5xl font-bold leading-[1.1] sm:text-6xl lg:text-7xl 2xl:text-8xl">
+          <h1 className="mt-6 font-serif text-display font-bold">
             Simple pricing. Real skills.
           </h1>
-          <p className="mt-10 text-xl leading-snug sm:text-2xl xl:text-3xl">
+          <p className="mt-10 text-lead">
             Pick the class that fits you or your group. We come to you or meet
             you at our training center in Trenton.
           </p>
@@ -129,7 +129,7 @@ export default async function PricingPage() {
           className="h-auto w-full rounded-md"
         />
         <div>
-          <h2 className="font-serif text-4xl font-bold leading-[1.1] sm:text-6xl">
+          <h2 className="font-serif text-heading font-bold">
             Training a group? We&apos;ll bring the class to you.
           </h2>
           <p className="mt-8 text-xl leading-relaxed sm:text-2xl">

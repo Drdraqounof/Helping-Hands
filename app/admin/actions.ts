@@ -8,10 +8,13 @@ import {
   readCourses,
   readFaqs,
   readPosts,
+  readLinks,
   saveCourses,
   saveFaqs,
   savePosts,
+  saveLinks,
 } from "@/lib/content";
+import { LINK_KINDS, type LinkKind, type SiteLink } from "../data/links";
 import type { Course } from "../data/courses";
 
 // Every action re-checks the session: never rely on proxy.ts alone.
@@ -133,6 +136,83 @@ export async function moveFaq(id: string, direction: "up" | "down") {
   [faqs[i], faqs[j]] = [faqs[j], faqs[i]];
   await saveFaqs(faqs);
   updateTag(TAGS.faqs);
+}
+
+// ---------- Links (header + phone menu) ----------
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function readLinkFields(fd: FormData): Omit<SiteLink, "id"> {
+  const kind = String(fd.get("kind") ?? "") as LinkKind;
+  if (!(kind in LINK_KINDS)) throw new InvalidInput("Pick a type of link.");
+  const address = text(fd, "address", "Address", 300);
+  let url: string;
+
+  if (kind === "email") {
+    const email = address.replace(/^mailto:/i, "");
+    if (!EMAIL_RE.test(email)) throw new InvalidInput("Enter a valid email address, like you@example.com.");
+    url = `mailto:${email}`;
+  } else if (kind === "phone") {
+    const phone = address.replace(/^tel:/i, "");
+    const digits = phone.replace(/\D/g, "");
+    if (!/^[+()\d\s.-]+$/.test(phone) || digits.length < 7 || digits.length > 15) {
+      throw new InvalidInput("Enter a valid phone number, like (215) 555-0123.");
+    }
+    url = `tel:${phone.trim().startsWith("+") ? "+" : ""}${digits}`;
+  } else {
+    // Only real web addresses: https:// is added if left off; anything else
+    // (javascript:, data:, etc.) is refused.
+    let parsed: URL;
+    try {
+      parsed = new URL(/^[a-z][a-z\d+.-]*:/i.test(address) ? address : `https://${address}`);
+    } catch {
+      throw new InvalidInput("Enter a full web address, like https://www.facebook.com/your-page.");
+    }
+    if (!["https:", "http:"].includes(parsed.protocol) || !parsed.hostname.includes(".")) {
+      throw new InvalidInput("Enter a full web address, like https://www.facebook.com/your-page.");
+    }
+    url = parsed.href;
+  }
+
+  const label = text(fd, "label", "Name", 40, { required: false }) || LINK_KINDS[kind].name;
+  return { kind, label, url };
+}
+
+export async function addLink(_prev: FormState, fd: FormData): Promise<FormState> {
+  return run(async () => {
+    const links = await readLinks();
+    if (links.length >= 12) throw new InvalidInput("You can have at most 12 links.");
+    await saveLinks([...links, { id: crypto.randomUUID(), ...readLinkFields(fd) }]);
+    updateTag(TAGS.links);
+    return "Link added. It's on the live site now.";
+  });
+}
+
+export async function saveLink(id: string, _prev: FormState, fd: FormData): Promise<FormState> {
+  return run(async () => {
+    const links = await readLinks();
+    if (!links.some((l) => l.id === id)) throw new InvalidInput("That link no longer exists.");
+    const fields = readLinkFields(fd);
+    await saveLinks(links.map((l) => (l.id === id ? { ...l, ...fields } : l)));
+    updateTag(TAGS.links);
+  });
+}
+
+export async function deleteLink(id: string) {
+  await requireAdmin();
+  await saveLinks((await readLinks()).filter((l) => l.id !== id));
+  updateTag(TAGS.links);
+}
+
+export async function moveLink(id: string, direction: "up" | "down") {
+  await requireAdmin();
+  const links = await readLinks();
+  const i = links.findIndex((l) => l.id === id);
+  const j = direction === "up" ? i - 1 : i + 1;
+  if (i < 0 || j < 0 || j >= links.length) return;
+  [links[i], links[j]] = [links[j], links[i]];
+  await saveLinks(links);
+  updateTag(TAGS.links);
 }
 
 // ---------- Blog ----------

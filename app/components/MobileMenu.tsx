@@ -2,14 +2,18 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import LinkIcon from "./LinkIcon";
+import type { SiteLink } from "../data/links";
 
 // Menu button + drop-down panel for phones and tablets (the full nav shows from lg up).
 export default function MobileMenu({
   links,
   courses,
+  social,
 }: {
   links: { href: string; label: string }[];
   courses: { href: string; label: string }[];
+  social: SiteLink[];
 }) {
   const [open, setOpen] = useState(false);
 
@@ -66,6 +70,28 @@ export default function MobileMenu({
               </li>
             ))}
           </ul>
+          {social.length > 0 && (
+            <>
+              <p className="mt-2 border-t border-black/10 px-4 pb-1 pt-3 text-sm font-semibold tracking-wide text-black/60">
+                FIND US
+              </p>
+              <ul>
+                {social.map((l) => (
+                  <li key={l.id}>
+                    <a
+                      href={l.url}
+                      {...(l.url.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      onClick={() => setOpen(false)}
+                      className={`${linkClass} flex items-center gap-3`}
+                    >
+                      <LinkIcon kind={l.kind} className="h-5 w-5 text-brand-red" />
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
           <div className="mt-2 border-t border-black/10 pt-2">
             <Link href="/login" onClick={() => setOpen(false)} className={linkClass}>Log in</Link>
           </div>

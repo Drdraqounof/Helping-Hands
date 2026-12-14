@@ -60,7 +60,7 @@ SESSION_SECRET=...               # 32+ random characters (see .env.example)
 - [ ] Replace the home hero photo (the current one is a phone screenshot).
 - [x] Real logo file (`public/logo.png`).
 - [ ] Favicon made from the logo.
-- [ ] Real Facebook page URL in the header (it currently points to facebook.com).
+- [ ] Real Facebook page URL in the header: the owner can now set it in `/admin/links` (it still points to facebook.com until then).
 - [ ] Mobile menu: nav links are hidden on small screens today.
 - [ ] Footer: service area, phone, email, social links, copyright.
 - [ ] About page: founder bio and photo, credentials, mission.

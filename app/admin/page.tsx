@@ -4,7 +4,7 @@ import VisitsChart from "./VisitsChart";
 import SharePie from "./SharePie";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/session";
-import { readCourses, readFaqs, readPosts } from "@/lib/content";
+import { readCourses, readFaqs, readLinks, readPosts } from "@/lib/content";
 import { getVisitStats, type VisitStats } from "@/lib/visits";
 
 // Each admin page has its own <Suspense> below the shared /admin layout, so
@@ -19,11 +19,12 @@ export default function AdminDashboard() {
 
 async function AdminDashboardContent() {
   const email = await requireAdmin();
-  const [stats, courses, faqs, posts] = await Promise.all([
+  const [stats, courses, faqs, posts, links] = await Promise.all([
     getVisitStats(),
     readCourses(),
     readFaqs(),
     readPosts(),
+    readLinks(),
   ]);
   const unpriced = courses.filter((c) => c.price === null).length;
 
@@ -36,6 +37,7 @@ async function AdminDashboardContent() {
     },
     { title: "FAQ", detail: `${faqs.length} questions`, href: "/admin/faq", view: "/faq" },
     { title: "Blog", detail: `${posts.length} ${posts.length === 1 ? "post" : "posts"}`, href: "/admin/blog", view: "/blog" },
+    { title: "Links", detail: `${links.length} ${links.length === 1 ? "link" : "links"} (social pages, email, phone)`, href: "/admin/links", view: "/" },
   ];
 
   return (
@@ -73,7 +75,7 @@ async function AdminDashboardContent() {
       </p>
 
       <h2 className="mt-16 font-serif text-3xl font-bold">Edit the website</h2>
-      <ul className="mt-6 grid gap-6 md:grid-cols-3">
+      <ul className="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
         {editors.map((e) => (
           <li key={e.title} className="flex flex-col rounded-lg bg-white p-8 shadow-sm ring-1 ring-black/5">
             <h3 className="font-serif text-2xl font-bold">{e.title}</h3>
