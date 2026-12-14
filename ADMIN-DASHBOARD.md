@@ -53,6 +53,13 @@ Legend: ✅ done · 🟡 partly done · ⬜ not started
 - Privacy: no cookies, no IP addresses, no names. A random ID in the browser's `sessionStorage` (cleared when the tab closes) is what counts as one "visitor".
 - Days are counted in Eastern time (America/New_York).
 
+### Security limits
+- **Login:** after 5 wrong passwords from one visitor, login pauses for up to 15 minutes. After 100 wrong tries an hour site-wide, it pauses for everyone (stops guessing from many computers).
+- **Contact form:** 3 messages per visitor every 10 minutes, 10 a day; 100 a day for the whole site.
+- **Visit counting:** 30 page views per visitor a minute, 300 a day; 20,000 a day site-wide. Extra visits are ignored.
+- Counts are kept in the `rate_limits` table. Visitors are told apart by a scrambled (hashed) fingerprint of their address; real IP addresses are never stored.
+- No other website can show these pages inside a frame (`X-Frame-Options: DENY`, set in `next.config.ts`).
+
 ### How edits reach the live site
 - Saved content goes to the `site_content` table in Postgres (or `.data/*.json` when there's no `DATABASE_URL`). Until something is saved, the defaults in `app/data/*.ts` are used.
 - Public pages stay fast and pre-built. Saving in admin clears the cache for that content (`updateTag`), so the next page load shows the change with no redeploy.
@@ -80,8 +87,8 @@ All of these pass:
 7. [ ] Add or remove whole courses. Today the editor only edits the existing four, because the header's Courses menu links to them by ID.
 8. [ ] Store contact-form inquiries and list them in admin (today they're only emailed).
 9. [ ] Schedule and booking requests (`/admin/schedule`, `/admin/requests`); see PLAN.md §5.
-10. [ ] Visit stats extras: pick a date range, export to CSV, delete visits older than 1 year, rate-limit `/api/track` against spam.
-11. [ ] Login hardening: rate limiting, more than one admin account, password reset.
+10. [ ] Visit stats extras: pick a date range, export to CSV, delete visits older than 1 year. (Rate limiting `/api/track` is done; see §2.)
+11. [ ] Login hardening: more than one admin account, password reset. (Rate limiting is done; see §2.)
 12. [ ] Undo / version history for edits.
 13. [ ] Small: the site header shows "Log in" even when you're already logged in. Show "Admin" instead.
 
@@ -104,6 +111,7 @@ All of these pass:
 | `lib/db.ts` | Neon Postgres connection; creates the tables on first use |
 | `lib/content.ts` | Read/save courses, FAQ, posts (cached; cache cleared on save) |
 | `lib/visits.ts` | Record visits; calculate dashboard stats |
+| `lib/rate-limit.ts` | Limits for login tries, contact messages and visit counting |
 | `lib/session.ts` | `requireAdmin()`, which now always runs at request time |
 | `app/api/track/route.ts` | Receives page views; filters bots, the owner, and admin pages |
 | `app/components/VisitTracker.tsx` | Sends a page view on each page change |
@@ -113,6 +121,9 @@ All of these pass:
 | `app/admin/AdminForm.tsx` | Form wrapper: "Saving…" / "Saved" / error, keeps input on error |
 | `app/admin/ConfirmButton.tsx` | Buttons with an "Are you sure?" prompt |
 | `app/admin/page.tsx` | Dashboard |
+| `app/admin/VisitsChart.tsx` | 14-day page views chart (Recharts): bars grow in; click a day to see its page views and visitors |
+| `app/admin/SharePie.tsx` | Pie charts for top pages and referring sites (Recharts): sweep in; click a slice or list row to pull it out and see its numbers |
+| `app/admin/useReducedMotion.ts` | Turns chart animation off for people who set "reduce motion" on their device |
 | `app/admin/courses/page.tsx` | Courses & pricing editor |
 | `app/admin/faq/page.tsx` | FAQ editor |
 | `app/admin/blog/*` | Blog list, new post, edit post, shared `PostForm` |

@@ -58,7 +58,8 @@ SESSION_SECRET=...               # 32+ random characters (see .env.example)
 - [ ] Fix `.env` as shown above, then send one test inquiry and confirm it reaches helpinghands@gmail.com.
 - [ ] Merge `feature/email-login` into `main`.
 - [ ] Replace the home hero photo (the current one is a phone screenshot).
-- [ ] Real logo file and a favicon made from it.
+- [x] Real logo file (`public/logo.png`).
+- [ ] Favicon made from the logo.
 - [ ] Real Facebook page URL in the header (it currently points to facebook.com).
 - [ ] Mobile menu: nav links are hidden on small screens today.
 - [ ] Footer: service area, phone, email, social links, copyright.
