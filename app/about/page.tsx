@@ -9,12 +9,12 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
-      <section className="mx-auto grid w-full max-w-[1800px] items-start gap-12 px-4 pb-24 pt-12 sm:px-8 lg:grid-cols-2 lg:px-12 lg:pt-32">
+      <section className="mx-auto grid w-full max-w-[1800px] items-start gap-12 px-4 pb-24 pt-12 sm:px-8 lg:grid-cols-2 lg:px-12 lg:pt-16">
         <div>
-          <h1 className="font-serif text-5xl font-bold leading-[1.1] sm:text-6xl lg:text-7xl 2xl:text-8xl">
+          <h1 className="font-serif text-display font-bold">
             Training You Can Trust. Skills That Can Save a Life.
           </h1>
-          <p className="mt-12 text-xl leading-snug sm:text-2xl lg:text-3xl 2xl:text-4xl">
+          <p className="mt-8 text-lead">
             Helping Hands Solutions LLC provides professional CPR, AED, First
             Aid, and BLS training to prepare individuals, businesses, schools,
             churches, and organizations for life&apos;s unexpected moments.

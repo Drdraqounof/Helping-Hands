@@ -15,12 +15,12 @@ export default async function CoursesPage() {
 
   return (
     <>
-      <section className="mx-auto w-full max-w-[1800px] px-4 pb-16 pt-12 sm:px-8 lg:px-12 lg:pt-32">
+      <section className="mx-auto w-full max-w-[1800px] px-4 pb-16 pt-12 sm:px-8 lg:px-12 lg:pt-16">
         <p className="text-lg tracking-wide">OUR COURSES</p>
-        <h1 className="mt-6 max-w-5xl font-serif text-5xl font-bold leading-[1.1] sm:text-6xl lg:text-7xl 2xl:text-8xl">
+        <h1 className="mt-6 max-w-5xl font-serif text-display font-bold">
           Hands-on classes for real emergencies
         </h1>
-        <p className="mt-10 max-w-4xl text-xl leading-snug sm:text-2xl xl:text-3xl">
+        <p className="mt-10 max-w-4xl text-lead">
           Every class is calm, hands-on, and taught with real healthcare
           experience. Choose a single course or combine them.
         </p>

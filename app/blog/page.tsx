@@ -41,9 +41,9 @@ export default async function BlogPage() {
   const posts = await getPosts();
 
   return (
-    <section className="mx-auto w-full max-w-[1800px] px-4 pb-24 pt-12 sm:px-8 lg:px-12 lg:pt-32">
+    <section className="mx-auto w-full max-w-[1800px] px-4 pb-24 pt-12 sm:px-8 lg:px-12 lg:pt-16">
       <p className="text-lg tracking-wide">BLOG</p>
-      <h1 className="mt-6 font-serif text-5xl font-bold leading-[1.1] sm:text-6xl lg:text-7xl 2xl:text-8xl">
+      <h1 className="mt-6 font-serif text-display font-bold">
         News &amp; safety tips
       </h1>
 
@@ -70,7 +70,7 @@ export default async function BlogPage() {
       )}
 
       <div className="mt-24">
-        <h2 className="font-serif text-4xl font-bold leading-[1.1] sm:text-6xl">
+        <h2 className="font-serif text-heading font-bold">
           Moments from class
         </h2>
         <p className="mt-6 max-w-3xl text-xl leading-relaxed sm:text-2xl">
